@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IQSync.ai - Smartest AI Hub</title>
+  <style>
+    /* बेसिक रीसेट और ग्लोबल स्टाइल */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      background: #f4f6f8;
+      color: #333;
+    }
+
+    /* हेडर सेक्शन */
+    header {
+      background: #0057b7; /* एक आकर्षक नीला रंग */
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+      border-bottom: 5px solid #00418a;
+    }
+
+    header h1 {
+      font-size: 3.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      font-size: 1.25rem;
+      margin-bottom: 2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* मुख्य बटन */
+    .cta-button {
+      background: white;
+      color: #0057b7;
+      padding: 0.8rem 2.5rem;
+      border: none;
+      border-radius: 50px; /* गोलाकार बटन */
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .cta-button:hover {
+      background: #e6f0ff;
+      transform: translateY(-3px); /* हल्का सा ऊपर उठने का प्रभाव */
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* मुख्य कंटेंट */
+    main {
+      padding: 2rem;
+      max-width: 800px;
+      margin: 2rem auto;
+    }
+
+    h2 {
+      color: #0057b7;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-size: 2.5rem;
+    }
+
+    /* चैट बॉक्स स्टाइल */
+    .chat-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .chat-log {
+      height: 350px;
+      overflow-y: auto;
+      padding: 1rem;
+      background: #f9f9f9;
+      border: 1px solid #e0e0e0;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+    }
+
+    .chat-log div {
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    /* मैसेज स्टाइल */
+    .chat-log .user {
+      font-weight: bold;
+      color: #0057b7;
+    }
+
+    .chat-log .bot {
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .chat-log .bot-text {
+      font-weight: normal;
+      color: #444;
+    }
+    
+    /* इनपुट एरिया */
+    .chat-input-container {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    input[type="text"] {
+      flex-grow: 1; /* बची हुई जगह ले लेगा */
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #0057b7;
+      box-shadow: 0 0 5px rgba(0, 87, 183, 0.3);
+    }
+
+    .send-btn {
+      padding: 0.8rem 1.5rem;
+      background: #0057b7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+    
+    .send-btn:hover {
+      background-color: #00418a;
+    }
+
+    /* फुटर */
+    footer {
+      background: #222;
+      color: #ccc;
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.9rem;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Welcome to IQSync.ai</h1>
+    <p>Your gateway to smart tools for the future. One platform, unlimited intelligence.</p>
+    <button class="cta-button" onclick="scrollToTool()">Try Smart Assistant</button>
+  </header>
+
+  <main>
+    <section>
+      <h2>🔍 AI Smart Assistant</h2>
+      <div class="chat-box">
+        <div id="chatLog" class="chat-log">
+          <!-- शुरुआती वेलकम मैसेज -->
+          <div>
+            <span class="bot">🤖 IQSync.ai:</span>
+            <span class="bot-text">Hello! I am a demo assistant. How can I help you today?</span>
+          </div>
+        </div>
+        <div class="chat-input-container">
+          <input type="text" id="userInput" placeholder="Ask anything..." onkeydown="handleEnter(event)" />
+          <button class="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 IQSync.ai | Created to inspire the future.</p>
+  </footer>
+
+  <script>
+    // पेज के सारे ज़रूरी एलिमेंट्स को चुनना
+    const chatBox = document.querySelector(".chat-box");
+    const chatLog = document.getElementById("chatLog");
+    const userInput = document.getElementById("userInput");
+
+    // 'Try' बटन क्लिक करने पर चैट बॉक्स तक स्मूथ स्क्रॉल
+    function scrollToTool() {
+      window.scrollTo({
+        top: chatBox.offsetTop - 60, // थोड़ा सा मार्जिन ताकि हेडर से न चिपके
+        behavior: "smooth"
+      });
+    }
+
+    // Enter दबाने पर sendMessage फंक्शन को कॉल करना
+    function handleEnter(event) {
+      if (event.key === "Enter") {
+        sendMessage();
+      }
+    }
+
+    // मैसेज भेजने का मुख्य फंक्शन
+    function sendMessage() {
+      const userText = userInput.value.trim();
+      if (userText === "") return; // खाली मैसेज न भेजें
+
+      // यूजर का मैसेज दिखाना
+      appendMessage(userText, 'user');
+      userInput.value = ""; // इनपुट खाली करना
+
+      // बॉट का जवाब दिखाने के लिए थोड़ी देर रुकना
+      setTimeout(() => {
+        showBotResponse();
+      }, 500);
+    }
+
+    // चैट लॉग में मैसेज जोड़ने का फंक्शन
+    function appendMessage(text, type) {
+      const messageDiv = document.createElement("div");
+      if (type === 'user') {
+        messageDiv.innerHTML = `<span class="user">You:</span> ${text}`;
+      } else {
+        messageDiv.innerHTML = text; // बॉट का मैसेज HTML के साथ आएगा
+      }
+      chatLog.appendChild(messageDiv);
+      chatLog.scrollTop = chatLog.scrollHeight; // हमेशा नए मैसेज पर स्क्रॉल करें
+      return messageDiv;
+    }
+
+    // बॉट का जवाब दिखाने का फंक्शन
+    function showBotResponse() {
+      // "Thinking..." मैसेज दिखाना
+      const thinkingMessage = `<span class="bot">🤖 IQSync.ai:</span> <span class="bot-text">Thinking...</span>`;
+      const thinkingDiv = appendMessage(thinkingMessage, 'bot');
+
+      // 1.2 सेकंड बाद असली जवाब दिखाना
+      setTimeout(() => {
+        const fakeResponse = "This is a demo. To get real AI-powered replies, this interface needs to be connected to a backend server like OpenAI's GPT API.";
+        thinkingDiv.innerHTML = `<span class="bot">🤖 IQSync.ai:</span> <span class="bot-text">${fakeResponse}</span>`;
+        chatLog.scrollTop = chatLog.scrollHeight; // फाइनल जवाब के बाद फिर स्क्रॉल करें
+      }, 1200);
+    }
+  </script>
+</body>
+</html>
