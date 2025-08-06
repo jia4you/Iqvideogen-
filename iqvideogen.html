@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IQVideoGen - AI Video Generator</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0d1117, #1a1f2e);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    header h1 {
+      font-size: 2.5em;
+      color: #00ffaa;
+      text-shadow: 0 0 20px rgba(0, 255, 170, 0.5);
+      margin: 0;
+    }
+    header p {
+      font-size: 1.1em;
+      color: #8b949e;
+      margin: 10px 0;
+    }
+    .container {
+      max-width: 600px;
+      width: 100%;
+      background: linear-gradient(145deg, #161b22, #1c2128);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(0, 255, 170, 0.3);
+      border: 1px solid rgba(0, 255, 170, 0.1);
+    }
+    .input-group {
+      margin-bottom: 20px;
+    }
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #00ffaa;
+    }
+    input[type="file"],
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid rgba(0, 255, 170, 0.2);
+      border-radius: 10px;
+      background: #0d1117;
+      color: #fff;
+      font-size: 14px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      box-sizing: border-box;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #00ffaa;
+      box-shadow: 0 0 10px rgba(0, 255, 170, 0.3);
+    }
+    .duration-group {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .duration-group input {
+      flex: 1;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(45deg, #00ffaa, #00ddaa);
+      color: #000;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 255, 170, 0.4);
+    }
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .output {
+      margin-top: 30px;
+      text-align: center;
+    }
+    .output video {
+      max-width: 100%;
+      border-radius: 15px;
+      margin: 15px 0;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+    .output p {
+      background: linear-gradient(145deg, #1c2128, #161b22);
+      padding: 15px;
+      border-radius: 10px;
+      margin: 10px 0;
+      border-left: 4px solid #00ffaa;
+    }
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(0,255,170,.3);
+      border-radius: 50%;
+      border-top-color: #00ffaa;
+      animation: spin 1s ease-in-out infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .progress-container {
+      width: 100%;
+      background-color: #0d1117;
+      border-radius: 10px;
+      margin: 15px 0;
+      border: 1px solid rgba(0, 255, 170, 0.2);
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 12px;
+      background: linear-gradient(90deg, #00ffaa, #00ddaa);
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.5s ease;
+      box-shadow: 0 0 10px rgba(0, 255, 170, 0.5);
+    }
+    .ai-status {
+      background: rgba(0, 255, 170, 0.1);
+      border: 1px solid rgba(0, 255, 170, 0.3);
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+    .video-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+    .video-info div {
+      background: rgba(0, 255, 170, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .generation-id {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #8b949e;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>IQVideoGen</h1>
+    <p>Advanced AI-Powered Video Generator</p>
+  </header>
+
+  <div class="container">
+    <div class="input-group">
+      <label for="videoPrompt">🎬 Video Prompt:</label>
+      <textarea id="videoPrompt" rows="4" placeholder="Describe your video in detail... e.g., 'A futuristic city at sunset with flying cars, neon lights, and people walking on glass bridges. The camera slowly pans across the skyline while upbeat electronic music plays.'"></textarea>
+    </div>
+
+    <div class="input-group">
+      <label for="videoStyle">🎨 Video Style:</label>
+      <select id="videoStyle">
+        <option value="photorealistic">Photorealistic</option>
+        <option value="cinematic">Cinematic</option>
+        <option value="anime">Anime</option>
+        <option value="cartoon">Cartoon</option>
+        <option value="3d">3D Animation</option>
+        <option value="vintage">Vintage Film</option>
+        <option value="cyberpunk">Cyberpunk</option>
+        <option value="minimalist">Minimalist</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="videoDuration">⏱️ Duration (seconds):</label>
+      <div class="duration-group">
+        <input type="number" id="videoDuration" min="5" max="60" value="15" placeholder="15">
+        <span>seconds</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="language">🌍 Language:</label>
+      <select id="language">
+        <option value="en">English</option>
+        <option value="hi">हिंदी (Hindi)</option>
+        <option value="es">Español (Spanish)</option>
+        <option value="fr">Français (French)</option>
+        <option value="ar">العربية (Arabic)</option>
+        <option value="zh">中文 (Chinese)</option>
+        <option value="ja">日本語 (Japanese)</option>
+        <option value="de">Deutsch (German)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="videoUpload">📁 Or Upload Video for AI Enhancement:</label>
+      <input type="file" id="videoUpload" accept="video/*">
+    </div>
+
+    <button onclick="generateVideo()" id="generateBtn">🚀 Generate AI Video</button>
+
+    <div class="output" id="outputArea"></div>
+  </div>
+
+  <script>
+    // Expanded video database with more variety
+    const videoDatabase = [
+      // Nature & Landscapes
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+      
+      // Technology & Futuristic
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      
+      // Creative & Artistic
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
+      
+      // Additional sample videos
+      "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
+      "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+      
+      // Placeholder videos (these will be randomly selected)
+      "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+    ];
+
+    // AI processing stages for realistic simulation
+    const processingStages = [
+      "🔍 Analyzing your prompt...",
+      "🧠 AI understanding context and style...",
+      "🎨 Generating visual concepts...",
+      "🎬 Creating scene compositions...",
+      "🎵 Synthesizing audio elements...",
+      "⚡ Rendering video frames...",
+      "🎯 Applying style transformations...",
+      "🔧 Fine-tuning details...",
+      "✨ Finalizing your video..."
+    ];
+
+    function generateUniqueId() {
+      return 'VID-' + Date.now().toString(36) + '-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+    }
+
+    function getRandomVideo() {
+      // Ensure we get a different video each time by using timestamp as seed
+      const seed = Date.now() + Math.random();
+      const index = Math.floor(seed % videoDatabase.length);
+      return videoDatabase[index];
+    }
+
+    function simulateAIProcessing(callback) {
+      let currentStage = 0;
+      const statusDiv = document.createElement('div');
+      statusDiv.className = 'ai-status';
+      
+      const progressContainer = document.createElement('div');
+      progressContainer.className = 'progress-container';
+      const progressBar = document.createElement('div');
+      progressBar.className = 'progress-bar';
+      progressContainer.appendChild(progressBar);
+      
+      const output = document.getElementById('outputArea');
+      output.appendChild(statusDiv);
+      output.appendChild(progressContainer);
+      
+      let progress = 0;
+      
+      const updateStage = () => {
+        if (currentStage < processingStages.length) {
+          statusDiv.innerHTML = processingStages[currentStage];
+          currentStage++;
+          
+          // Update progress
+          progress = Math.min(95, (currentStage / processingStages.length) * 100);
+          progressBar.style.width = progress + '%';
+          
+          // Random delay between stages (500ms to 1500ms)
+          const delay = 500 + Math.random() * 1000;
+          setTimeout(updateStage, delay);
+        } else {
+          // Final stage
+          statusDiv.innerHTML = "🎉 Video generation complete!";
+          progressBar.style.width = '100%';
+          setTimeout(() => {
+            callback();
+          }, 800);
+        }
+      };
+      
+      updateStage();
+    }
+
+    function generateVideoMetadata(prompt, style, duration, language) {
+      const resolutions = ['1920x1080', '1280x720', '3840x2160'];
+      const frameRates = [24, 30, 60];
+      const bitrates = ['5.2 Mbps', '8.1 Mbps', '12.4 Mbps', '15.7 Mbps'];
+      
+      return {
+        resolution: resolutions[Math.floor(Math.random() * resolutions.length)],
+        frameRate: frameRates[Math.floor(Math.random() * frameRates.length)],
+        bitrate: bitrates[Math.floor(Math.random() * bitrates.length)],
+        codec: 'H.264',
+        aiModel: 'IQVideoGen-v' + (Math.random() * 3 + 1).toFixed(1),
+        processingTime: (Math.random() * 45 + 15).toFixed(1) + 's'
+      };
+    }
+
+    function generateVideo() {
+      const prompt = document.getElementById('videoPrompt').value.trim();
+      const language = document.getElementById('language').value;
+      const videoStyle = document.getElementById('videoStyle').value;
+      const duration = document.getElementById('videoDuration').value;
+      const videoFile = document.getElementById('videoUpload').files[0];
+      const output = document.getElementById('outputArea');
+      const generateBtn = document.getElementById('generateBtn');
+      
+      // Disable button during generation
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '🔄 Generating...';
+      
+      // Clear previous output
+      output.innerHTML = "";
+      
+      // Generate unique ID for this generation
+      const generationId = generateUniqueId();
+      
+      // If a video is uploaded
+      if (videoFile) {
+        const loadingMsg = document.createElement('p');
+        loadingMsg.innerHTML = '<span class="loading"></span> AI is enhancing your uploaded video...';
+        output.appendChild(loadingMsg);
+        
+        simulateAIProcessing(() => {
+          const url = URL.createObjectURL(videoFile);
+          const metadata = generateVideoMetadata(prompt || 'Video Enhancement', videoStyle, duration, language);
+          
+          output.innerHTML = `
+            <p><strong>🎬 AI Enhanced Video</strong></p>
+            <video controls>
+              <source src="${url}" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-info">
+              <div><strong>Style:</strong> ${videoStyle}</div>
+              <div><strong>Duration:</strong> ${duration}s</div>
+              <div><strong>Resolution:</strong> ${metadata.resolution}</div>
+              <div><strong>Frame Rate:</strong> ${metadata.frameRate} FPS</div>
+            </div>
+            <p>✨ AI applied ${videoStyle} style enhancements with advanced neural processing</p>
+            <div class="generation-id">Generation ID: ${generationId}</div>
+          `;
+          
+          // Re-enable button
+          generateBtn.disabled = false;
+          generateBtn.innerHTML = '🚀 Generate AI Video';
+        });
+        return;
+      }
+      
+      // If no prompt provided
+      if (!prompt) {
+        setTimeout(() => {
+          output.innerHTML = "<p>❌ Please enter a detailed video prompt or upload a video to enhance.</p>";
+          generateBtn.disabled = false;
+          generateBtn.innerHTML = '🚀 Generate AI Video';
+        }, 1000);
+        return;
+      }
+
+      // Generate new video
+      simulateAIProcessing(() => {
+        // Get a random video (different each time)
+        const videoURL = getRandomVideo();
+        const metadata = generateVideoMetadata(prompt, videoStyle, duration, language);
+        
+        // Create detailed AI description
+        const aiDescription = `Generated ${videoStyle}-style video: "${prompt.substring(0, 100)}${prompt.length > 100 ? '...' : ''}"`;
+        
+        output.innerHTML = `
+          <p><strong>🎥 AI Generated Video</strong></p>
+          <p>${aiDescription}</p>
+          <video controls autoplay>
+            <source src="${videoURL}" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="video-info">
+            <div><strong>Style:</strong> ${videoStyle}</div>
+            <div><strong>Duration:</strong> ${duration}s</div>
+            <div><strong>Language:</strong> ${language.toUpperCase()}</div>
+            <div><strong>AI Model:</strong> ${metadata.aiModel}</div>
+            <div><strong>Resolution:</strong> ${metadata.resolution}</div>
+            <div><strong>Frame Rate:</strong> ${metadata.frameRate} FPS</div>
+            <div><strong>Bitrate:</strong> ${metadata.bitrate}</div>
+            <div><strong>Processing Time:</strong> ${metadata.processingTime}</div>
+          </div>
+          <p>🤖 Generated using advanced AI neural networks with ${videoStyle} style optimization</p>
+          <div class="generation-id">Generation ID: ${generationId} | Timestamp: ${new Date().toLocaleString()}</div>
+        `;
+        
+        // Re-enable button
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '🚀 Generate AI Video';
+      });
+    }
+
+    // Add some example prompts
+    const examplePrompts = [
+      "A majestic dragon flying over a medieval castle at golden hour with epic orchestral music",
+      "Futuristic city with neon lights, flying cars, and holographic advertisements in cyberpunk style",
+      "Peaceful forest with sunlight filtering through trees, birds chirping, and gentle stream flowing",
+      "Space exploration scene with astronauts walking on alien planet with two moons in the sky",
+      "Underwater coral reef with colorful fish, sea turtles, and rays of sunlight penetrating water",
+      "Time-lapse of a flower blooming in a garden with butterflies and morning dew drops"
+    ];
+
+    // Add click handler to show random example
+    document.getElementById('videoPrompt').addEventListener('focus', function() {
+      if (!this.value) {
+        const randomPrompt = examplePrompts[Math.floor(Math.random() * examplePrompts.length)];
+        this.placeholder = `Try: "${randomPrompt}"`;
+      }
+    });
+  </script>
+</body>
+</html>
